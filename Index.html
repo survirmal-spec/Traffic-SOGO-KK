@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TRAFFIC & SALES REPORT – SOGO KK</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Styling tambahan minimal untuk kenyamanan di layar HP */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #eef2f7;
+      color: #0f172a;
+    }
+    .header-gradient {
+      background: linear-gradient(135deg, #173a8a 0%, #2563eb 100%);
+    }
+    .progress-gradient {
+      background: linear-gradient(90deg, #f59e0b 0%, #84cc16 55%, #16a34a 100%);
+    }
+    .mini-progress-gradient {
+      background: linear-gradient(90deg, #f59e0b 0%, #22c55e 100%);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16 antialiased">
+
+  <!-- Header Biru Gradien -->
+  <header class="header-gradient text-white pt-5 pb-9 px-4 shadow-md">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-snug">
+          TRAFFIC &amp; SALES REPORT – SOGO KK
+        </h1>
+        <p id="todayDate" class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">-</p>
+      </div>
+      <!-- Pill Achievement Total -->
+      <div class="shrink-0 inline-flex items-center gap-1.5 bg-white text-emerald-700 px-3 py-1.5 rounded-full shadow-md text-xs sm:text-sm font-extrabold tabular-nums">
+        <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500 text-white text-[10px] font-black">✓</span>
+        <span id="achBadgeText">0,0%</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-xl mx-auto px-3.5 -mt-5 space-y-3">
+
+    <!-- Kartu Ringkasan Atas (Overlapping Header) -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <!-- Input Jam Observasi -->
+        <div>
+          <label for="obsInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+            ⏰ Jam Observasi
+          </label>
+          <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 focus-within:border-blue-600 focus-within:bg-white transition">
+            <input
+              type="text"
+              id="obsInput"
+              placeholder="15.00 – 19.00"
+              class="w-full bg-transparent py-2.5 text-sm font-semibold text-slate-900 outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Input Total Target -->
+        <div>
+          <label for="totalTargetInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+            Total Target (Rp)
+          </label>
+          <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3 focus-within:border-blue-600 focus-within:bg-white transition">
+            <span class="text-sm font-extrabold text-slate-500 mr-1.5 select-none">Rp</span>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="totalTargetInput"
+              placeholder="0"
+              autocomplete="off"
+              class="w-full bg-transparent py-2 text-lg font-extrabold text-slate-900 outline-none tabular-nums"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Kolom Ringkasan Sejajar -->
+      <div class="grid grid-cols-3 pt-3 border-t border-slate-100 divide-x divide-slate-200">
+        <div class="pr-2">
+          <div class="text-[11px] sm:text-xs font-medium text-slate-500">Total Actual</div>
+          <div id="totalActualText" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 tabular-nums break-words">Rp 0</div>
+        </div>
+        <div class="px-2">
+          <div class="text-[11px] sm:text-xs font-medium text-slate-500">Achievement</div>
+          <div id="achText" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 tabular-nums">0,0%</div>
+        </div>
+        <div class="pl-2">
+          <div class="text-[11px] sm:text-xs font-medium text-slate-500">Sisa / Gap</div>
+          <div id="gapText" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 tabular-nums break-words">Rp 0</div>
+        </div>
+      </div>
+
+      <!-- Progress Bar Gradien -->
+      <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mt-3.5">
+        <div id="totalProgressBar" class="progress-gradient h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+      </div>
+      <p id="progressCaption" class="text-xs font-medium text-slate-500 mt-1.5">
+        Mendekati target · 0,0% dari target
+      </p>
+    </section>
+
+    <!-- Toolbar Tombol Aksi Horizontal -->
+    <section class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+      <button
+        type="button"
+        id="btnCopyAll"
+        class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+      >
+        📋 Salin Laporan Lengkap (WA)
+      </button>
+      <button
+        type="button"
+        id="btnAddDept"
+        class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-800 border border-slate-200 text-xs sm:text-sm font-semibold px-3 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+      >
+        + Tambah Dept
+      </button>
+      <button
+        type="button"
+        id="btnExportCsv"
+        class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-800 border border-slate-200 text-xs sm:text-sm font-semibold px-3 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+      >
+        ↓ Export CSV
+      </button>
+      <button
+        type="button"
+        id="btnResetActual"
+        class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold px-3 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+      >
+        🗑 Reset Data
+      </button>
+    </section>
+
+    <!-- Bagian Observasi Per Lantai & Atrium -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-3">
+      <h2 class="text-xs font-extrabold text-blue-900 uppercase tracking-wider">
+        Observasi Lantai &amp; Atrium
+      </h2>
+
+      <div>
+        <label for="floorG" class="block text-xs font-bold text-slate-700 mb-1">
+          Lantai G :
+        </label>
+        <textarea
+          id="floorG"
+          rows="5"
+          placeholder="Isi observasi Lantai G..."
+          class="w-full min-h-[120px] bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-600 focus:bg-white transition resize-y"
+        ></textarea>
+      </div>
+
+      <div>
+        <label for="floorUG" class="block text-xs font-bold text-slate-700 mb-1">
+          Lantai UG :
+        </label>
+        <textarea
+          id="floorUG"
+          rows="5"
+          placeholder="Isi observasi Lantai UG..."
+          class="w-full min-h-[120px] bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-600 focus:bg-white transition resize-y"
+        ></textarea>
+      </div>
+
+      <div>
+        <label for="floor1" class="block text-xs font-bold text-slate-700 mb-1">
+          Lantai 1 :
+        </label>
+        <textarea
+          id="floor1"
+          rows="5"
+          placeholder="Isi observasi Lantai 1..."
+          class="w-full min-h-[120px] bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-600 focus:bg-white transition resize-y"
+        ></textarea>
+      </div>
+
+      <div>
+        <label for="floorAtrium" class="block text-xs font-bold text-slate-700 mb-1">
+          Atrium :
+        </label>
+        <textarea
+          id="floorAtrium"
+          rows="5"
+          placeholder="Isi observasi Atrium..."
+          class="w-full min-h-[120px] bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-600 focus:bg-white transition resize-y"
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- Bagian Departemen -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 id="deptHeading" class="text-xs font-extrabold text-blue-900 uppercase tracking-wider">
+          Departemen (6)
+        </h2>
+        <span class="text-[11px] font-semibold text-slate-500">
+          Target &amp; capaian tidak ikut disalin ke WA
+        </span>
+      </div>
+      <div id="deptList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- Bagian Top 5 Brand by Sales & Kontribusi -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90">
+      <h2 class="text-xs font-extrabold text-blue-900 uppercase tracking-wider mb-1">
+        Top 5 Brand by Sales &amp; Kontribusi
+      </h2>
+      <p class="text-[11px] font-semibold text-slate-500 mb-3">
+        Isi nominal Sales (Rp) untuk hitung % otomatis dari Total Actual; saat disalin ke WA hanya persentase kontribusinya saja.
+      </p>
+      <div id="brandList" class="space-y-2"></div>
+    </section>
+
+    <!-- Bagian Sales by Hours & Kontribusi -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-xs font-extrabold text-blue-900 uppercase tracking-wider">
+          Sales by Hours &amp; Kontribusi
+        </h2>
+        <select
+          id="shiftFilterSelect"
+          aria-label="Filter Jam Tugas"
+          class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-blue-600 cursor-pointer"
+        >
+          <option value="all">Semua Jam (10.00 – 23.00)</option>
+          <option value="10-15">Shift 10.00 – 15.00</option>
+          <option value="15-19">Shift 15.00 – 19.00</option>
+          <option value="19-23">Shift 19.00 – 23.00</option>
+          <option value="custom">Custom Rentang Jam...</option>
+        </select>
+      </div>
+
+      <div id="customShiftWrap" class="hidden grid grid-cols-2 gap-2 mb-3">
+        <div>
+          <label for="shiftStartSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Dari Jam</label>
+          <select id="shiftStartSelect" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-blue-600">
+            <option value="10">10.00</option>
+            <option value="11">11.00</option>
+            <option value="12">12.00</option>
+            <option value="13">13.00</option>
+            <option value="14">14.00</option>
+            <option value="15">15.00</option>
+            <option value="16">16.00</option>
+            <option value="17">17.00</option>
+            <option value="18">18.00</option>
+            <option value="19">19.00</option>
+            <option value="20">20.00</option>
+            <option value="21">21.00</option>
+            <option value="22">22.00</option>
+          </select>
+        </div>
+        <div>
+          <label for="shiftEndSelect" class="block text-[11px] font-bold text-slate-600 mb-1">Sampai Jam</label>
+          <select id="shiftEndSelect" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-blue-600">
+            <option value="11">11.00</option>
+            <option value="12">12.00</option>
+            <option value="13">13.00</option>
+            <option value="14">14.00</option>
+            <option value="15" selected>15.00</option>
+            <option value="16">16.00</option>
+            <option value="17">17.00</option>
+            <option value="18">18.00</option>
+            <option value="19">19.00</option>
+            <option value="20">20.00</option>
+            <option value="21">21.00</option>
+            <option value="22">22.00</option>
+            <option value="23">23.00</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="text-[11px] font-semibold text-slate-500 mb-2">
+        Centang kotak kiri untuk memilih jam yang ikut di WA. Isi nominal Sales (Rp) untuk hitung % otomatis; saat disalin ke WA hanya persentase kontribusinya saja.
+      </p>
+      <div id="hourList" class="space-y-2"></div>
+      <div class="flex items-center justify-between pt-2.5 mt-2.5 border-t border-slate-100 text-xs">
+        <span class="font-semibold text-slate-500">Total Sales per Jam (Shift Aktif):</span>
+        <span id="hourTotalText" class="font-extrabold text-slate-900 tabular-nums">Rp 0</span>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-400 pt-2">
+      Data tersimpan otomatis di browser perangkat Anda.
+    </footer>
+  </main>
+
+  <!-- Toast Notifikasi Putih -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 pointer-events-none bg-white text-slate-900 border border-slate-200 px-4 py-2.5 rounded-full shadow-xl text-sm font-bold flex items-center gap-2 transition-all duration-300 z-50 whitespace-nowrap"
+  >
+    <span class="text-emerald-600 font-black">✓</span>
+    <span id="toastMsg">Berhasil disalin!</span>
+  </div>
+
+  <!-- Modal Konfirmasi Custom (tanpa confirm()/alert()) -->
+  <div
+    id="confirmModal"
+    class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50"
+  >
+    <div class="bg-white rounded-2xl p-5 w-full max-w-xs shadow-2xl">
+      <h3 id="modalTitle" class="text-base font-extrabold text-slate-900 mb-1.5">Konfirmasi</h3>
+      <p id="modalText" class="text-sm text-slate-600 mb-4">Apakah Anda yakin?</p>
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          id="modalCancel"
+          class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          id="modalConfirm"
+          class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+        >
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'SOGO_KK_traffic_sales_webapp_v9';
+
+      // Data default sesuai kebutuhan SOGO KK
+      const DEFAULT_DATA = {
+        observasi: '15.00 – 19.00',
+        floorG: '',
+        floorUG: '',
+        floor1: '',
+        floorAtrium: '',
+        totalTarget: 100000000,
+        departments: [
+          { id: 1, name: 'AS', actual: 22500000 },
+          { id: 2, name: 'Beauty', actual: 28000000 },
+          { id: 3, name: 'LD', actual: 14500000 },
+          { id: 4, name: 'MD', actual: 12000000 },
+          { id: 5, name: 'HH', actual: 8500000 },
+          { id: 6, name: 'HL', actual: 0 }
+        ],
+        brands: [
+          { name: '', sales: 0, pct: '' },
+          { name: '', sales: 0, pct: '' },
+          { name: '', sales: 0, pct: '' },
+          { name: '', sales: 0, pct: '' },
+          { name: '', sales: 0, pct: '' }
+        ],
+        hours: [
+          { range: '10.00 – 11.00', sales: 0, pct: '', includeInWa: true },
+          { range: '11.00 – 12.00', sales: 0, pct: '', includeInWa: true },
+          { range: '12.00 – 13.00', sales: 0, pct: '', includeInWa: true },
+          { range: '13.00 – 14.00', sales: 0, pct: '', includeInWa: true },
+          { range: '14.00 – 15.00', sales: 0, pct: '11', includeInWa: true },
+          { range: '15.00 – 16.00', sales: 0, pct: '15', includeInWa: true },
+          { range: '16.00 – 17.00', sales: 0, pct: '13', includeInWa: true },
+          { range: '17.00 – 18.00', sales: 0, pct: '18', includeInWa: true },
+          { range: '18.00 – 19.00', sales: 0, pct: '13', includeInWa: true },
+          { range: '19.00 – 20.00', sales: 0, pct: '', includeInWa: true },
+          { range: '20.00 – 21.00', sales: 0, pct: '', includeInWa: true },
+          { range: '21.00 – 22.00', sales: 0, pct: '', includeInWa: true },
+          { range: '22.00 – 23.00', sales: 0, pct: '', includeInWa: true }
+        ]
+      };
+
+      let state = loadState();
+      let pendingAction = null;
+      let toastTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+          const parsed = JSON.parse(raw);
+          const merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_DATA)), parsed);
+          merged.floorAtrium = String(parsed.floorAtrium || '');
+          if (Array.isArray(parsed.brands) && parsed.brands.length > 0) {
+            merged.brands = parsed.brands.map((b) => ({
+              name: String(b.name || ''),
+              sales: Number(b.sales) || 0,
+              pct: b.pct ?? ''
+            }));
+          }
+          if (!Array.isArray(parsed.hours) || parsed.hours.length < 13) {
+            merged.hours = JSON.parse(JSON.stringify(DEFAULT_DATA.hours));
+          } else {
+            merged.hours = merged.hours.map((h) => ({
+              range: String(h.range || ''),
+              sales: Number(h.sales) || 0,
+              pct: h.pct ?? '',
+              includeInWa: h.includeInWa !== false
+            }));
+          }
+          return merged;
+        } catch (err) {
+          return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Abaikan jika penyimpanan dibatasi
+        }
+      }
+
+      function getFormattedDate() {
+        return new Date().toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+
+      function formatNumber(num) {
+        return Math.round(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function formatRupiah(num) {
+        const prefix = num < 0 ? '-Rp ' : 'Rp ';
+        return prefix + formatNumber(Math.abs(num));
+      }
+
+      function formatPct(num) {
+        return (isFinite(num) ? num : 0).toFixed(1).replace('.', ',') + '%';
+      }
+
+      function parseDigits(str) {
+        const clean = String(str || '').replace(/\D/g, '');
+        return clean ? parseInt(clean, 10) : 0;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getTotals() {
+        const totalActual = state.departments.reduce((sum, d) => sum + (Number(d.actual) || 0), 0);
+        const totalTarget = Number(state.totalTarget) || 0;
+        const ach = totalTarget > 0 ? (totalActual / totalTarget) * 100 : 0;
+        const gap = totalTarget - totalActual;
+        return { totalTarget, totalActual, ach, gap };
+      }
+
+      function renderSummary() {
+        const { totalActual, ach, gap } = getTotals();
+        document.getElementById('totalActualText').textContent = formatRupiah(totalActual);
+        document.getElementById('achText').textContent = formatPct(ach);
+        document.getElementById('achBadgeText').textContent = formatPct(ach);
+        document.getElementById('gapText').textContent =
+          gap > 0 ? formatRupiah(gap) : (gap === 0 ? 'Rp 0' : '+' + formatRupiah(Math.abs(gap)));
+
+        document.getElementById('totalProgressBar').style.width = Math.max(0, Math.min(ach, 100)) + '%';
+
+        let status = 'Perlu dorongan lagi';
+        if (ach >= 100) status = 'Target tercapai!';
+        else if (ach >= 80) status = 'Mendekati target';
+
+        document.getElementById('progressCaption').textContent = `${status} · ${formatPct(ach)} dari target`;
+        document.getElementById('deptHeading').textContent = `Departemen (${state.departments.length})`;
+      }
+
+      function renderDepartments() {
+        const list = document.getElementById('deptList');
+        list.innerHTML = '';
+        const { totalTarget, totalActual } = getTotals();
+
+        state.departments.forEach((dept) => {
+          const contrib = totalActual > 0 ? (dept.actual / totalActual) * 100 : 0;
+          const pctTarget = totalTarget > 0 ? (dept.actual / totalTarget) * 100 : 0;
+
+          const card = document.createElement('div');
+          card.className = 'dept-card bg-slate-50 border border-slate-200 rounded-xl p-3';
+          card.dataset.id = dept.id;
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <input
+                type="text"
+                class="dept-name-input flex-1 min-w-0 bg-transparent text-sm sm:text-base font-bold text-slate-900 outline-none border border-transparent focus:border-blue-500 focus:bg-white rounded-lg px-1.5 py-0.5 -ml-1.5"
+                value="${escapeHtml(dept.name)}"
+                aria-label="Nama Departemen"
+              />
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  class="btn-copy-dept px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer"
+                >
+                  📋 Salin
+                </button>
+                <button
+                  type="button"
+                  class="btn-del-dept px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 text-xs font-bold text-rose-600 cursor-pointer"
+                  aria-label="Hapus ${escapeHtml(dept.name)}"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-[1fr_92px] sm:grid-cols-[1fr_110px] gap-2.5 items-center">
+              <div class="flex items-center bg-white border border-slate-200 rounded-lg px-2.5 focus-within:border-blue-600">
+                <span class="text-xs font-bold text-slate-500 mr-1 select-none">Rp</span>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  class="dept-actual-input w-full bg-transparent py-1.5 text-sm font-bold text-slate-900 outline-none tabular-nums"
+                  value="${dept.actual > 0 ? formatNumber(dept.actual) : ''}"
+                  placeholder="0"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="dept-mini-bar mini-progress-gradient h-full rounded-full transition-all duration-300" style="width: ${Math.max(0, Math.min(pctTarget * 2, 100))}%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+              <span class="inline-flex items-center bg-slate-200/80 text-slate-800 text-[11px] font-semibold px-2.5 py-0.5 rounded-md tabular-nums">
+                Kontribusi:&nbsp;<span class="dept-contrib font-bold">${formatPct(contrib)}</span>
+              </span>
+              <span class="inline-flex items-center bg-slate-200/80 text-slate-800 text-[11px] font-semibold px-2.5 py-0.5 rounded-md tabular-nums">
+                Ke Target:&nbsp;<span class="dept-pct-target font-bold">${formatPct(pctTarget)}</span>
+              </span>
+            </div>
+          `;
+
+          card.querySelector('.dept-name-input').addEventListener('input', (e) => {
+            dept.name = e.target.value;
+            saveState();
+          });
+
+          card.querySelector('.dept-actual-input').addEventListener('input', (e) => {
+            const val = parseDigits(e.target.value);
+            dept.actual = val;
+            e.target.value = val > 0 ? formatNumber(val) : '';
+            saveState();
+            renderSummary();
+            updateDeptMetricsInPlace();
+            recalcBrandPcts();
+          });
+
+          card.querySelector('.btn-copy-dept').addEventListener('click', () => copyDeptReport(dept));
+
+          card.querySelector('.btn-del-dept').addEventListener('click', () => {
+            openConfirm('Hapus Departemen', `Hapus "${dept.name || 'Departemen ini'}"?`, () => {
+              state.departments = state.departments.filter((d) => d.id !== dept.id);
+              saveState();
+              renderSummary();
+              renderDepartments();
+              recalcBrandPcts();
+              showToast('Departemen dihapus');
+            });
+          });
+
+          list.appendChild(card);
+        });
+      }
+
+      function updateDeptMetricsInPlace() {
+        const { totalTarget, totalActual } = getTotals();
+        state.departments.forEach((dept) => {
+          const card = document.querySelector(`.dept-card[data-id="${dept.id}"]`);
+          if (!card) return;
+          const contrib = totalActual > 0 ? (dept.actual / totalActual) * 100 : 0;
+          const pctTarget = totalTarget > 0 ? (dept.actual / totalTarget) * 100 : 0;
+          card.querySelector('.dept-contrib').textContent = formatPct(contrib);
+          card.querySelector('.dept-pct-target').textContent = formatPct(pctTarget);
+          card.querySelector('.dept-mini-bar').style.width = Math.max(0, Math.min(pctTarget * 2, 100)) + '%';
+        });
+      }
+
+      function recalcBrandPcts() {
+        const totalActual = getTotals().totalActual;
+        const rows = document.querySelectorAll('#brandList .brand-row');
+        rows.forEach((row) => {
+          const idx = Number(row.dataset.idx);
+          const b = state.brands[idx];
+          if (!b) return;
+          const salesVal = Number(b.sales) || 0;
+          if (salesVal > 0 && totalActual > 0) {
+            b.pct = ((salesVal / totalActual) * 100).toFixed(1).replace('.', ',');
+          }
+          const pctInput = row.querySelector('.b-pct');
+          if (pctInput && document.activeElement !== pctInput) {
+            pctInput.value = b.pct || '';
+          }
+        });
+      }
+
+      function renderBrands() {
+        const el = document.getElementById('brandList');
+        el.innerHTML = '';
+        state.brands.forEach((b, i) => {
+          const row = document.createElement('div');
+          row.className = 'brand-row grid grid-cols-[20px_1fr_112px_68px] sm:grid-cols-[24px_1fr_140px_76px] gap-1.5 items-center';
+          row.dataset.idx = i;
+          row.innerHTML = `
+            <div class="text-xs font-extrabold text-slate-500 text-center">${i + 1}.</div>
+            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2.5 focus-within:border-blue-600 focus-within:bg-white">
+              <input type="text" class="b-name w-full bg-transparent py-2 text-xs sm:text-sm font-semibold text-slate-800 outline-none" value="${escapeHtml(b.name)}" placeholder="Brand ${i + 1}" />
+            </div>
+            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2 focus-within:border-blue-600 focus-within:bg-white">
+              <span class="text-[11px] font-bold text-slate-500 mr-1 select-none">Rp</span>
+              <input type="text" inputmode="numeric" class="b-sales w-full bg-transparent py-2 text-xs sm:text-sm font-bold text-slate-900 outline-none tabular-nums" value="${b.sales > 0 ? formatNumber(b.sales) : ''}" placeholder="0" autocomplete="off" />
+            </div>
+            <div class="flex items-center bg-slate-100 border border-slate-200 rounded-xl px-2 focus-within:border-blue-600 focus-within:bg-white">
+              <input type="text" class="b-pct w-full bg-transparent py-2 text-xs sm:text-sm font-bold text-slate-900 outline-none text-right tabular-nums" value="${escapeHtml(b.pct)}" placeholder="0" />
+              <span class="text-[11px] font-bold text-slate-500 ml-0.5">%</span>
+            </div>
+          `;
+          row.querySelector('.b-name').addEventListener('input', (e) => {
+            b.name = e.target.value;
+            saveState();
+          });
+          row.querySelector('.b-sales').addEventListener('input', (e) => {
+            const val = parseDigits(e.target.value);
+            b.sales = val;
+            e.target.value = val > 0 ? formatNumber(val) : '';
+            const totalActual = getTotals().totalActual;
+            if (val > 0 && totalActual > 0) {
+              b.pct = ((val / totalActual) * 100).toFixed(1).replace('.', ',');
+            } else if (val === 0) {
+              b.pct = '0';
+            }
+            const pctInput = row.querySelector('.b-pct');
+            if (pctInput) pctInput.value = b.pct;
+            saveState();
+          });
+          row.querySelector('.b-pct').addEventListener('input', (e) => {
+            b.pct = e.target.value;
+            saveState();
+          });
+          el.appendChild(row);
+        });
+      }
+
+      function parseHourRange(rangeStr) {
+        const m = String(rangeStr || '').match(/(\d{1,2})[.:]00\s*[–-]\s*(\d{1,2})[.:]00/);
+        if (!m) return null;
+        return { start: parseInt(m[1], 10), end: parseInt(m[2], 10) };
+      }
+
+      function getFilteredHours() {
+        const mode = state.shiftFilter || 'all';
+        if (mode === 'all') return state.hours;
+
+        let startH = 10;
+        let endH = 23;
+        if (mode === '10-15') {
+          startH = 10;
+          endH = 15;
+        } else if (mode === '15-19') {
+          startH = 15;
+          endH = 19;
+        } else if (mode === '19-23') {
+          startH = 19;
+          endH = 23;
+        } else if (mode === 'custom') {
+          startH = Number(state.shiftStart ?? 10);
+          endH = Number(state.shiftEnd ?? 15);
+          if (endH <= startH) endH = Math.min(23, startH + 1);
+        }
+
+        const filtered = state.hours.filter((h) => {
+          const parsed = parseHourRange(h.range);
+          if (!parsed) return true;
+          return parsed.start >= startH && parsed.end <= endH;
+        });
+        return filtered;
+      }
+
+      function getHourTotalSales() {
+        return getFilteredHours().reduce((sum, h) => sum + (Number(h.sales) || 0), 0);
+      }
+
+      function recalcHourPcts() {
+        const totalAllHours = state.hours.reduce((sum, h) => sum + (Number(h.sales) || 0), 0);
+        const denom = totalAllHours > 0 ? totalAllHours : getTotals().totalActual;
+        const rows = document.querySelectorAll('#hourList .hour-row');
+        rows.forEach((row) => {
+          const idx = Number(row.dataset.idx);
+          const h = state.hours[idx];
+          if (!h) return;
+          const salesVal = Number(h.sales) || 0;
+          if (denom > 0 && salesVal > 0) {
+            const pctNum = (salesVal / denom) * 100;
+            h.pct = pctNum.toFixed(1).replace('.', ',');
+          } else if (totalAllHours > 0 && salesVal === 0) {
+            h.pct = '0';
+          }
+          const pctInput = row.querySelector('.h-pct');
+          if (pctInput && document.activeElement !== pctInput) {
+            pctInput.value = h.pct || '';
+          }
+        });
+        const totalText = document.getElementById('hourTotalText');
+        if (totalText) totalText.textContent = formatRupiah(getHourTotalSales());
+      }
+
+      function renderHours() {
+        const el = document.getElementById('hourList');
+        el.innerHTML = '';
+        const visibleHours = getFilteredHours();
+
+        visibleHours.forEach((h) => {
+          const idx = state.hours.indexOf(h);
+          const row = document.createElement('div');
+          row.className = 'hour-row grid grid-cols-[24px_102px_1fr_72px] sm:grid-cols-[26px_116px_1fr_80px] gap-1.5 items-center';
+          row.dataset.idx = idx;
+          row.innerHTML = `
+            <label class="flex items-center justify-center cursor-pointer" title="Ikutkan di capturan WA">
+              <input type="checkbox" class="h-wa w-4 h-4 accent-blue-600 rounded cursor-pointer" ${h.includeInWa !== false ? 'checked' : ''} />
+            </label>
+            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2.5 focus-within:border-blue-600 focus-within:bg-white">
+              <input type="text" class="h-range w-full bg-transparent py-2 text-xs sm:text-sm font-semibold text-slate-800 outline-none" value="${escapeHtml(h.range)}" placeholder="10.00 – 11.00" />
+            </div>
+            <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2.5 focus-within:border-blue-600 focus-within:bg-white">
+              <span class="text-[11px] font-bold text-slate-500 mr-1 select-none">Rp</span>
+              <input type="text" inputmode="numeric" class="h-sales w-full bg-transparent py-2 text-xs sm:text-sm font-bold text-slate-900 outline-none tabular-nums" value="${h.sales > 0 ? formatNumber(h.sales) : ''}" placeholder="0" autocomplete="off" />
+            </div>
+            <div class="flex items-center bg-slate-100 border border-slate-200 rounded-xl px-2 focus-within:border-blue-600 focus-within:bg-white">
+              <input type="text" class="h-pct w-full bg-transparent py-2 text-xs sm:text-sm font-bold text-slate-900 outline-none text-right tabular-nums" value="${escapeHtml(h.pct)}" placeholder="0" />
+              <span class="text-[11px] font-bold text-slate-500 ml-0.5">%</span>
+            </div>
+          `;
+          row.querySelector('.h-wa').addEventListener('change', (e) => {
+            h.includeInWa = e.target.checked;
+            saveState();
+          });
+          row.querySelector('.h-range').addEventListener('input', (e) => {
+            h.range = e.target.value;
+            saveState();
+          });
+          row.querySelector('.h-sales').addEventListener('input', (e) => {
+            const val = parseDigits(e.target.value);
+            h.sales = val;
+            e.target.value = val > 0 ? formatNumber(val) : '';
+            recalcHourPcts();
+            saveState();
+          });
+          row.querySelector('.h-pct').addEventListener('input', (e) => {
+            h.pct = e.target.value;
+            saveState();
+          });
+          el.appendChild(row);
+        });
+
+        const totalText = document.getElementById('hourTotalText');
+        if (totalText) totalText.textContent = formatRupiah(getHourTotalSales());
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMsg').textContent = msg;
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('translate-y-20', 'opacity-0');
+          toast.classList.remove('translate-y-0', 'opacity-100');
+        }, 2200);
+      }
+
+      // Salin teks dengan fallback document.execCommand('copy') untuk iFrame/WebView
+      function copyText(text, msg = 'Berhasil disalin!') {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(textarea);
+        showToast(ok ? msg : 'Gagal menyalin');
+      }
+
+      function copyDeptReport(dept) {
+        const { totalTarget, totalActual } = getTotals();
+        const contrib = totalActual > 0 ? (dept.actual / totalActual) * 100 : 0;
+        const pctTarget = totalTarget > 0 ? (dept.actual / totalTarget) * 100 : 0;
+        const text = `${dept.name || '-'} : Kontribusi: ${formatPct(contrib)} | Ke Target: ${formatPct(pctTarget)}`;
+        copyText(text, 'Berhasil disalin!');
+      }
+
+      // Format WA sesuai spesifikasi (tanpa Traffic Customer & Suasana, Total Target, Total Actual, Achievement, dan daftar dept)
+      function copyAllReport() {
+        const lines = [
+          '*TRAFFIC & SALES REPORT – SOGO KK*',
+          getFormattedDate(),
+          '',
+          `⏰ Observasi: ${state.observasi || '15.00 – 19.00'}`,
+          '',
+          '*Lantai G :*',
+          state.floorG.trim() || '-',
+          '',
+          '*Lantai UG :*',
+          state.floorUG.trim() || '-',
+          '',
+          '*Lantai 1 :*',
+          state.floor1.trim() || '-',
+          '',
+          '*Atrium :*',
+          state.floorAtrium.trim() || '-',
+          '',
+          '───────────────',
+          '',
+          '*Top 5 Brand by Sales & Kontribusi*'
+        ];
+
+        state.brands.forEach((b, i) => {
+          const brandName = (b.name || '').trim() || '-';
+          lines.push(`${i + 1}. ${brandName} : ${b.pct || '0'}%`);
+        });
+
+        lines.push('');
+        lines.push('*Sales by Hours & Kontribusi*');
+        const waHours = getFilteredHours().filter((h) => h.includeInWa !== false);
+        waHours.forEach((h) => {
+          const pctClean = String(h.pct ?? '').trim();
+          lines.push(`• ${h.range || '-'} : ${pctClean || '0'}%`);
+        });
+
+        lines.push('');
+        lines.push('Terimakasih');
+
+        copyText(lines.join('\n'), 'Berhasil disalin!');
+      }
+
+      function exportCsv() {
+        const { totalTarget, totalActual, ach, gap } = getTotals();
+        const rows = [
+          ['Laporan', 'TRAFFIC & SALES REPORT – SOGO KK'],
+          ['Tanggal', getFormattedDate()],
+          ['Observasi', state.observasi],
+          ['Lantai G', state.floorG.replace(/\n/g, ' ')],
+          ['Lantai UG', state.floorUG.replace(/\n/g, ' ')],
+          ['Lantai 1', state.floor1.replace(/\n/g, ' ')],
+          ['Atrium', state.floorAtrium.replace(/\n/g, ' ')],
+          [],
+          ['Total Target (Rp)', totalTarget],
+          ['Total Actual (Rp)', totalActual],
+          ['Achievement (%)', formatPct(ach)],
+          ['Sisa/Gap (Rp)', gap],
+          [],
+          ['Departemen', 'Actual (Rp)', 'Kontribusi (%)', 'Ke Target (%)']
+        ];
+
+        state.departments.forEach((d) => {
+          const contrib = totalActual > 0 ? (d.actual / totalActual) * 100 : 0;
+          const pctTarget = totalTarget > 0 ? (d.actual / totalTarget) * 100 : 0;
+          rows.push([d.name, d.actual, formatPct(contrib), formatPct(pctTarget)]);
+        });
+
+        rows.push([], ['Top 5 Brand', 'Sales (Rp)', 'Kontribusi (%)']);
+        state.brands.forEach((b) => rows.push([b.name, Number(b.sales) || 0, (b.pct || '0') + '%']));
+        rows.push([], ['Jam', 'Sales (Rp)', 'Kontribusi (%)']);
+        state.hours.forEach((h) => rows.push([h.range, Number(h.sales) || 0, (h.pct || '0') + '%']));
+
+        const csvContent = '\uFEFF' + rows.map((r) => r.join(';')).join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `SOGO-KK-report-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('CSV berhasil diunduh!');
+      }
+
+      function openConfirm(title, text, onConfirm) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalText').textContent = text;
+        pendingAction = onConfirm;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const modal = document.getElementById('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        pendingAction = null;
+      }
+
+      // Event Listeners
+      document.getElementById('modalCancel').addEventListener('click', closeConfirm);
+      document.getElementById('modalConfirm').addEventListener('click', () => {
+        if (typeof pendingAction === 'function') pendingAction();
+        closeConfirm();
+      });
+
+      const obsInput = document.getElementById('obsInput');
+      obsInput.value = state.observasi;
+      obsInput.addEventListener('input', (e) => {
+        state.observasi = e.target.value;
+        saveState();
+      });
+
+      ['floorG', 'floorUG', 'floor1', 'floorAtrium'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.value = state[id] || '';
+        el.addEventListener('input', (e) => {
+          state[id] = e.target.value;
+          saveState();
+        });
+      });
+
+      const targetInput = document.getElementById('totalTargetInput');
+      targetInput.value = state.totalTarget > 0 ? formatNumber(state.totalTarget) : '';
+      targetInput.addEventListener('input', (e) => {
+        const val = parseDigits(e.target.value);
+        state.totalTarget = val;
+        e.target.value = val > 0 ? formatNumber(val) : '';
+        saveState();
+        renderSummary();
+        updateDeptMetricsInPlace();
+      });
+
+      document.getElementById('btnAddDept').addEventListener('click', () => {
+        state.departments.push({
+          id: Date.now(),
+          name: `Dept ${state.departments.length + 1}`,
+          actual: 0
+        });
+        saveState();
+        renderSummary();
+        renderDepartments();
+        showToast('Departemen ditambahkan');
+      });
+
+      document.getElementById('btnCopyAll').addEventListener('click', copyAllReport);
+      document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+      document.getElementById('btnResetActual').addEventListener('click', () => {
+        openConfirm(
+          'Reset Data Laporan',
+          'Kosongkan catatan lantai/Atrium dan reset semua Actual Sales departemen & brand ke 0?',
+          () => {
+            state.floorG = '';
+            state.floorUG = '';
+            state.floor1 = '';
+            state.floorAtrium = '';
+            state.departments.forEach((d) => (d.actual = 0));
+            state.brands.forEach((b) => {
+              b.name = '';
+              b.sales = 0;
+              b.pct = '';
+            });
+            ['floorG', 'floorUG', 'floor1', 'floorAtrium'].forEach((id) => {
+              document.getElementById(id).value = '';
+            });
+            saveState();
+            renderSummary();
+            renderDepartments();
+            renderBrands();
+            showToast('Data berhasil direset');
+          }
+        );
+      });
+
+      // Filter jam tugas (shift)
+      const shiftSelect = document.getElementById('shiftFilterSelect');
+      const customWrap = document.getElementById('customShiftWrap');
+      const startSelect = document.getElementById('shiftStartSelect');
+      const endSelect = document.getElementById('shiftEndSelect');
+
+      shiftSelect.value = state.shiftFilter || 'all';
+      startSelect.value = String(state.shiftStart ?? 10);
+      endSelect.value = String(state.shiftEnd ?? 15);
+      customWrap.classList.toggle('hidden', shiftSelect.value !== 'custom');
+
+      shiftSelect.addEventListener('change', (e) => {
+        state.shiftFilter = e.target.value;
+        customWrap.classList.toggle('hidden', state.shiftFilter !== 'custom');
+        saveState();
+        renderHours();
+      });
+
+      startSelect.addEventListener('change', (e) => {
+        state.shiftStart = Number(e.target.value);
+        saveState();
+        renderHours();
+      });
+
+      endSelect.addEventListener('change', (e) => {
+        state.shiftEnd = Number(e.target.value);
+        saveState();
+        renderHours();
+      });
+
+      // Inisialisasi
+      document.getElementById('todayDate').textContent = getFormattedDate();
+      renderSummary();
+      renderDepartments();
+      renderBrands();
+      renderHours();
+    })();
+  </script>
+</body>
+</html>
